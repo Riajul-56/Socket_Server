@@ -6,6 +6,7 @@ import axios from "axios";
 
 dotenv.config();
 const app = express();
+app.use(express.json());
 
 const server = http.createServer(app);
 const port = process.env.PORT || 5000;
@@ -17,6 +18,7 @@ const io = new Server(server, {
 });
 
 //event ke emit korle io.emit use korte hoy
+
 io.on("connection", (socket) => {
   //============= Identity API fetch start ================== //
   socket.on("identity", async (userId) => {
@@ -46,6 +48,18 @@ io.on("connection", (socket) => {
     console.log("User disconnected", socket.id);
   });
 });
+
+// ================= Create API Start ======================= //
+app.post("/notify", (req, res) => {
+  const { socketId, event, data } = req.body;
+  if (socketId) {
+    io.to(socketId).emit(event, data);
+  } else {
+    io.emit(event, data);
+  }
+  return res.status(200).json({ Success: true });
+});
+// ================= Create API End ======================= //
 
 server.listen(port, () => {
   console.log("Server Started at", port);
