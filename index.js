@@ -40,7 +40,9 @@ io.on("connection", (socket) => {
       `${process.env.NEXT_BASE_URL}/api/socket/update_location`,
       { userId, location },
     );
+    io.emit("update_deliveryBoy_location", { userId, location });
   });
+
   //============= Update Location API fetch End ================== //
 
   //kono kisu listen korle socket.io use korte hoy
