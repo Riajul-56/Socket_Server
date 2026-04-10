@@ -45,6 +45,21 @@ io.on("connection", (socket) => {
 
   //============= Update Location API fetch End ================== //
 
+  //============= Message room API fetch start ================== //
+
+  socket.on("joinRoom", (roomId) => {
+    console.log("join room with ", roomId);
+
+    socket.join(roomId);
+  });
+
+  socket.on("sendMessage", async (message) => {
+    console.log(message);
+    await axios.post(`${process.env.NEXT_BASE_URL}/api/chat/save`, message);
+    io.to(message.roomId).emit("sendMessage", message);
+  });
+  //============= Message room API fetch  End ================== //
+
   //kono kisu listen korle socket.io use korte hoy
   socket.on("disconnect", () => {
     console.log("User disconnected", socket.id);
